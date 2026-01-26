@@ -6,6 +6,21 @@ export const initialStore = () => ({
   message: null
 });
 
+//Inicializacion de agenda y contactos
+const initial_contacts = [
+  {
+    name: "Juan Perez",
+    phone: "654543543",
+    email: "juan@email.com",
+    address: "Calle Mayor 1"
+  },
+  {
+    name: "Ana Lopez",
+    phone: "611232008",
+    email: "ana@email.com",
+    address: "Av. Valencia 23"
+  }
+];
 export default function storeReducer(store, action = {}) {
   switch (action.type) {
     case "set_contacts":
@@ -39,20 +54,27 @@ export default function storeReducer(store, action = {}) {
   }
 }
 
-// GET una agenda completa de contactos
+// GET una agenda completa de contactos en el caso de no existir, crea agend ae inicializa con contactos "initial_contacts(linea 4)"
 export const getContacts = async (dispatch) => {
   try {
-    const response = await fetch(`${API_BASE}/${AGENDA}`);
-    if (!response.ok) {
-      console.error("Error al obtener contactos:", response.status);
-      return;
+    let response = await fetch(`${API_BASE}/${AGENDA}`);
+
+    if(response.status === 404){
+      await fetch(`${API_BASE}/${AGENDA}`, {
+        method: "POST"
+      });
+      response = await fetch(`${API_BASE}/${AGENDA}`);
     }
+
     const data = await response.json();
+    //Agenda con contactos
     dispatch({ type: "set_contacts", payload: data.contacts });
+
   } catch (error) {
-    console.error("Error de red al obtener contactos:", error);
+    console.error("Error de red al inicializar contactos:", error);
   }
 };
+
 
 // POST para crear un contacto
 export const addContact = async (dispatch, contact) => {

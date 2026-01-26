@@ -7,13 +7,13 @@ export const AddContact = () => {
   const { store, dispatch } = useGlobalReducer();
   const navigate = useNavigate();
   const { contactId } = useParams(); // Para edición
-
   const [contact, setContact] = useState({
     name: "",
     email: "",
     phone: "",
     address: ""
   });
+
 
   // Si contactId existe, cargar datos para editar
   useEffect(() => {
@@ -34,8 +34,10 @@ export const AddContact = () => {
     e.preventDefault();
     if (contactId) {
       await updateContact(dispatch, contact);
+      setContact("");
     } else {
       await addContact(dispatch, contact);
+      setContact("");
     }
     navigate("/"); // Volver al Home
   };
